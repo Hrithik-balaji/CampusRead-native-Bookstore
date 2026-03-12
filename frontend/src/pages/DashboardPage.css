@@ -1,0 +1,196 @@
+/* ═══════════════════════════════════════════════════════════
+   DASHBOARD PAGE — Premium
+   ═══════════════════════════════════════════════════════════ */
+
+.dashboard-page {
+    min-height: 100dvh;
+    padding-top: clamp(4rem, 8vw, 6rem);
+    padding-bottom: clamp(5rem, 10vw, 8rem);
+    background: var(--bg-base);
+}
+
+.dashboard-container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.dashboard-header {
+    margin-bottom: var(--sp-8);
+}
+
+.dashboard-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5vw, 3rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: var(--sp-2);
+}
+
+.dashboard-sub {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+}
+
+/* Tabs */
+.dashboard-tabs {
+    display: flex;
+    gap: var(--sp-2);
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    margin-bottom: var(--sp-8);
+    overflow-x: auto;
+    padding-bottom: var(--sp-2);
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    padding: var(--sp-3) var(--sp-5);
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    transition: all var(--t-fast);
+    white-space: nowrap;
+}
+
+.tab-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255,255,255,.03);
+}
+
+.tab-btn.active {
+    color: var(--gold-400);
+    background: rgba(196,154,56,.08);
+}
+
+/* Section Header */
+.dash-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--sp-6);
+    flex-wrap: wrap;
+    gap: var(--sp-4);
+}
+
+.dash-section-header h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--text-primary);
+}
+
+/* Table */
+.dash-table-wrap {
+    overflow-x: auto;
+    background: var(--bg-surface);
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(255,255,255,.05);
+}
+
+.dash-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.dash-table th, .dash-table td {
+    padding: var(--sp-4) var(--sp-5);
+    border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.dash-table th {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.dash-table td {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.dash-table tbody tr { transition: background var(--t-fast); }
+.dash-table tbody tr:hover { background: rgba(255,255,255,.02); }
+
+.dash-link {
+    color: var(--gold-400);
+    text-decoration: none;
+    font-weight: 500;
+}
+.dash-link:hover { text-decoration: underline; }
+
+/* Grid Cards for requests */
+.dash-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--sp-5);
+}
+
+.dash-card {
+    background: var(--bg-surface);
+    border: 1px solid rgba(255,255,255,.05);
+    border-radius: var(--radius-xl);
+    padding: var(--sp-5);
+    box-shadow: var(--elev-1);
+    display: flex;
+    flex-direction: column;
+}
+
+.dash-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--sp-4);
+    margin-bottom: var(--sp-4);
+}
+
+.dash-card-header h4 {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--text-primary);
+    line-height: 1.3;
+}
+
+.dash-card-body p {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--sp-2);
+}
+
+.dash-card-body strong { color: var(--text-primary); }
+
+.dash-card-actions {
+    margin-top: auto;
+    padding-top: var(--sp-4);
+    display: flex;
+    gap: var(--sp-3);
+    border-top: 1px dashed rgba(255,255,255,.1);
+}
+
+/* Badges */
+.status-badge {
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+
+.status-available { background: rgba(90,138,106,.15); color: var(--color-success); }
+.status-rented { background: rgba(196,154,56,.1); color: var(--gold-400); }
+.status-pending { background: rgba(255,255,255,.05); color: var(--text-primary); border: 1px solid rgba(255,255,255,.2); }
+.status-accepted { background: rgba(90,138,106,.15); color: var(--color-success); border: 1px solid rgba(90,138,106,.3); }
+.status-rejected { background: rgba(230,80,80,.1); color: #ff6b6b; border: 1px solid rgba(230,80,80,.3); }
+.status-returned { background: rgba(255,255,255,.05); color: var(--text-muted); border: 1px solid rgba(255,255,255,.1); }
+
+/* Buttons inside card */
+.btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+}

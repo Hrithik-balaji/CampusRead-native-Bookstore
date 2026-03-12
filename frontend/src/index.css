@@ -1,0 +1,250 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ═══════════════════════════════════════════════════════════
+   MIDNIGHT BOOKS — Premium Design System
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Typography ──────────────────────────────── */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body:    'Inter', system-ui, -apple-system, sans-serif;
+
+  /* ── Color Palette ───────────────────────────── */
+  /* Deep midnight backgrounds */
+  --bg-base:       #0c0e14;   /* Deepest layer, body bg */
+  --bg-surface:    #111420;   /* Cards, panels */
+  --bg-raised:     #171a28;   /* Elevated surfaces */
+  --bg-overlay:    #1e2133;   /* Modals, dropdowns */
+  --bg-subtle:     #242844;   /* Hover states */
+
+  /* Primary — warm antique gold */
+  --gold-100: #fdf4dc;
+  --gold-200: #f5dfa0;
+  --gold-400: #d4a853;
+  --gold-500: #c49a38;   /* Primary accent */
+  --gold-600: #a87d28;
+  --gold-700: #7a5a18;
+
+  /* Support — muted violet/lavender */
+  --violet-300: #b8a8d8;
+  --violet-400: #9b87c4;
+  --violet-500: #7c6aaa;
+
+  /* Semantic */
+  --color-primary:       var(--gold-500);
+  --color-primary-light: var(--gold-400);
+  --color-primary-dark:  var(--gold-600);
+  --color-accent:        var(--violet-400);
+  --color-danger:        #c0574a;
+  --color-success:       #5a8a6a;
+
+  /* ── Text Colors ─────────────────────────────── */
+  --text-primary:   #ede8df;   /* Warm white — main body */
+  --text-secondary: #b8b0a4;   /* Subheadings, labels */
+  --text-muted:     #7a7570;   /* Placeholders, meta */
+  --text-faint:     #4a4740;   /* Disabled, dividers */
+  --text-inverse:   #0c0e14;   /* On gold/light bg */
+
+  /* ── Elevation System (Shadows) ──────────────── */
+  --elev-0: none;
+  --elev-1: 0 1px 3px rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.25);
+  --elev-2: 0 4px 12px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.30);
+  --elev-3: 0 12px 32px rgba(0,0,0,.55), 0 4px 12px rgba(0,0,0,.35);
+  --elev-4: 0 24px 64px rgba(0,0,0,.65), 0 8px 24px rgba(0,0,0,.40);
+  --elev-gold: 0 8px 32px rgba(196,154,56,.20);
+
+  /* ── Border Radius ───────────────────────────── */
+  --radius-xs:  4px;
+  --radius-sm:  8px;
+  --radius-md:  12px;
+  --radius-lg:  16px;
+  --radius-xl:  24px;
+  --radius-2xl: 32px;
+  --radius-full: 9999px;
+
+  /* ── Spacing Scale ───────────────────────────── */
+  --sp-1:  0.25rem;
+  --sp-2:  0.5rem;
+  --sp-3:  0.75rem;
+  --sp-4:  1rem;
+  --sp-5:  1.25rem;
+  --sp-6:  1.5rem;
+  --sp-8:  2rem;
+  --sp-10: 2.5rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+  --sp-20: 5rem;
+  --sp-24: 6rem;
+
+  /* ── Layout ──────────────────────────────────── */
+  --max-w-content: 1320px;
+  --max-w-text:    680px;
+  --nav-height:    68px;
+
+  /* ── Transitions ─────────────────────────────── */
+  --ease-snappy: cubic-bezier(.4,0,.2,1);
+  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+  --t-fast:   150ms var(--ease-snappy);
+  --t-base:   250ms var(--ease-snappy);
+  --t-slow:   400ms var(--ease-snappy);
+
+  /* ── Z-Index Layers ──────────────────────────── */
+  --z-base:    0;
+  --z-raised:  10;
+  --z-overlay: 100;
+  --z-nav:     200;
+  --z-modal:   300;
+  --z-toast:   400;
+
+  /* Base typography settings */
+  font-family: var(--font-body);
+  line-height: 1.6;
+  font-weight: 400;
+  font-size: 16px;
+  color-scheme: dark;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════════════════════ */
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TYPOGRAPHY
+   ═══════════════════════════════════════════════════════════ */
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+h1 { font-size: clamp(2.25rem, 5vw, 4rem); }
+h2 { font-size: clamp(1.75rem, 4vw, 3rem); }
+h3 { font-size: clamp(1.375rem, 3vw, 2rem); }
+h4 { font-size: clamp(1.125rem, 2vw, 1.5rem); }
+h5 { font-size: 1.125rem; }
+h6 { font-size: 1rem; }
+
+p {
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LINKS & INTERACTIVE
+   ═══════════════════════════════════════════════════════════ */
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--t-base);
+}
+a:hover { color: var(--color-primary-light); }
+
+button {
+  font-family: var(--font-body);
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all var(--t-base);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+img, svg { display: block; }
+img { max-width: 100%; height: auto; }
+
+ul, ol { list-style: none; }
+
+input, textarea, select {
+  font-family: var(--font-body);
+  color: var(--text-primary);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FOCUS STATES
+   ═══════════════════════════════════════════════════════════ */
+
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCROLLBAR
+   ═══════════════════════════════════════════════════════════ */
+
+::-webkit-scrollbar        { width: 6px; height: 6px; }
+::-webkit-scrollbar-track  { background: var(--bg-base); }
+::-webkit-scrollbar-thumb  {
+  background: var(--bg-overlay);
+  border-radius: var(--radius-full);
+  transition: background var(--t-base);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--gold-700); }
+
+/* ═══════════════════════════════════════════════════════════
+   SELECTION
+   ═══════════════════════════════════════════════════════════ */
+
+::selection {
+  background: rgba(196,154,56,.30);
+  color: var(--text-primary);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ACCESSIBILITY
+   ═══════════════════════════════════════════════════════════ */
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ═══════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
