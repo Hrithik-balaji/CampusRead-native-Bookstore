@@ -44,6 +44,8 @@ const registerUser = async (req, res) => {
                 name: user.name,
                 email: user.email,
                 role: user.role,
+                department: user.department,
+                designation: user.designation,
             });
         } else {
             res.status(400).json({ message: 'Invalid user data' });
@@ -70,6 +72,8 @@ const loginUser = async (req, res) => {
                 name: user.name,
                 email: user.email,
                 role: user.role,
+                department: user.department,
+                designation: user.designation,
             });
         } else {
             res.status(401).json({ message: 'Invalid email or password' });
@@ -92,6 +96,8 @@ const getUserProfile = async (req, res) => {
                 name: user.name,
                 email: user.email,
                 role: user.role,
+                department: user.department,
+                designation: user.designation,
             });
         } else {
             res.status(404).json({ message: 'User not found' });

@@ -1,192 +1,168 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
 import BookCard from '../components/BookCard';
 import BookScroll from '../components/BookScroll';
+import Button from '../components/ui/Button';
+import Chip from '../components/ui/Chip';
+import Card from '../components/ui/Card';
 import './HomePage.css';
 
-const categories = ['Fiction', 'Non-Fiction', 'Science', 'History', 'Biography', 'Fantasy', 'Mystery', 'Romance'];
-
-const containerVariants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.07 } },
-};
-
-const cardVariants = {
-    hidden: { opacity: 0, y: 28 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: 'easeOut' } },
-};
+const academicCategories = [
+    'Computer Science', 
+    'Engineering', 
+    'Mathematics', 
+    'Business', 
+    'Medicine', 
+    'Pure Sciences', 
+    'Social Sciences'
+];
 
 const HomePage = () => {
-    const [books, setBooks] = useState([]);
+    const [featuredBooks, setFeaturedBooks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [searchParams, setSearchParams] = useSearchParams();
-    const [keyword, setKeyword] = useState(searchParams.get('keyword') || '');
-    const [category, setCategory] = useState(searchParams.get('category') || '');
-    const [page, setPage] = useState(1);
-    const [pages, setPages] = useState(1);
+    const [searchParams] = useSearchParams();
 
     useEffect(() => {
-        const fetchBooks = async () => {
+        const fetchFeatured = async () => {
             try {
                 setLoading(true);
-                const params = new URLSearchParams();
-                if (keyword) params.append('keyword', keyword);
-                if (category) params.append('category', category);
-                params.append('page', page);
-                const { data } = await api.get(`/books?${params.toString()}`);
-                setBooks(data.books);
-                setPages(data.pages);
+                // Fetch curated featured books
+                const { data } = await api.get('/books/curated/featured');
+                setFeaturedBooks(data.slice(0, 8));
                 setLoading(false);
             } catch (err) {
-                setError(err.response?.data?.message || 'Failed to fetch books');
+                // Fallback to general books if curated endpoint fails
+                try {
+                    const { data } = await api.get('/books?limit=8');
+                    setFeaturedBooks(data.books);
+                } catch (innerErr) {
+                    setError('Unable to load featured collections.');
+                }
                 setLoading(false);
             }
         };
-        fetchBooks();
-    }, [keyword, category, page]);
-
-    const handleSearch = (e) => {
-        e.preventDefault();
-        const params = {};
-        if (keyword) params.keyword = keyword;
-        if (category) params.category = category;
-        setSearchParams(params);
-        setPage(1);
-    };
-
-    const handleCategoryClick = (cat) => {
-        setCategory(cat === category ? '' : cat);
-        setPage(1);
-    };
+        fetchFeatured();
+    }, []);
 
     return (
         <div className="home-page">
-            {/* ── Scrollytelling Hero ── */}
+            {/* Scrolly Hero Component */}
             <BookScroll />
 
-            {/* ── Collection Section ── */}
-            <section className="collection-intro" id="books">
-                <motion.div
-                    className="collection-intro__inner"
-                    initial={{ opacity: 0, y: 40 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.3 }}
-                    transition={{ duration: 0.65, ease: 'easeOut' }}
-                >
-                    <span className="collection-intro__label">The Collection</span>
-                    <h2 className="collection-intro__heading">
-                        Every book is a door.<br />
-                        <span className="gradient-text">Which will you open?</span>
-                    </h2>
-                </motion.div>
-            </section>
+            {/* Academic Entry Points - Precision Navigation */}
+            <section className="section bg-deep">
+                <div className="container">
+                    <header className="home-header-center">
+                        <h2 className="text-gradient">Academic Entry Points</h2>
+                        <p className="subtitle-elite">Direct conduits to specific syllabus and faculty targets.</p>
+                    </header>
+                    
+                    <div className="academic-nav-grid">
+                        <Link to="/courses" className="academic-card glass-card">
+                            <div className="academic-card-icon">📚</div>
+                            <div className="academic-card-info">
+                                <h3>Course Registry</h3>
+                                <p>Locate volumes indexed by specific university course codes.</p>
+                            </div>
+                        </Link>
+                        
+                        <Link to="/semesters" className="academic-card glass-card">
+                            <div className="academic-card-icon">🗓️</div>
+                            <div className="academic-card-info">
+                                <h3>Semester Bundles</h3>
+                                <p>Acquire curated reading sets for the current academic term.</p>
+                            </div>
+                        </Link>
+                        
+                        <Link to="/faculty-picks" className="academic-card glass-card">
+                            <div className="academic-card-icon">⭐</div>
+                            <div className="academic-card-info">
+                                <h3>Faculty Endorsed</h3>
+                                <p>Discover high-impact texts recommended by senior faculty.</p>
+                            </div>
+                        </Link>
 
-            {/* ── Search & Filter ── */}
-            <section className="search-section">
-                <div className="search-section__inner">
-                    <form className="search-form" onSubmit={handleSearch}>
-                        <div className="search-input-wrapper">
-                            <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <circle cx="11" cy="11" r="8" />
-                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                            </svg>
-                            <input
-                                type="text"
-                                placeholder="Search titles, authors, genres…"
-                                value={keyword}
-                                onChange={(e) => setKeyword(e.target.value)}
-                                className="search-input"
-                            />
-                        </div>
-                        <button type="submit" className="search-btn">Search</button>
-                    </form>
-
-                    {/* Category Pills */}
-                    <div className="category-pills">
-                        {categories.map((cat) => (
-                            <motion.button
-                                key={cat}
-                                className={`category-pill${category === cat ? ' active' : ''}`}
-                                onClick={() => handleCategoryClick(cat)}
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.97 }}
-                            >
-                                {cat}
-                            </motion.button>
-                        ))}
+                        <Link to="/explore" className="academic-card glass-card highlight">
+                            <div className="academic-card-icon">🔍</div>
+                            <div className="academic-card-info">
+                                <h3>Universal Search</h3>
+                                <p>Access the full repository with advanced filtering and metadata.</p>
+                            </div>
+                        </Link>
                     </div>
                 </div>
             </section>
 
-            {/* ── Books Grid ── */}
-            <section className="books-section">
-                <div className="books-section__inner">
-                    <h3 className="books-section__heading">
-                        {category ? `${category}` : 'All Books'}
-                        <span className="books-count">{books.length > 0 && !loading ? ` · ${books.length} titles` : ''}</span>
-                    </h3>
+            {/* Curated Spotlight */}
+            <section className="section" id="featured">
+                <div className="container">
+                    <div className="section-title-row">
+                        <div>
+                            <h2 className="text-gradient">Featured Spotlight</h2>
+                            <p className="subtitle-elite">Essential readings for the modern academic.</p>
+                        </div>
+                        <Link to="/explore">
+                            <Button variant="outline" size="sm">Explore Full Library</Button>
+                        </Link>
+                    </div>
+
+                    <div className="featured-categories-row">
+                        {academicCategories.map(cat => (
+                            <Link key={cat} to={`/explore?category=${encodeURIComponent(cat)}`}>
+                                <Chip>{cat}</Chip>
+                            </Link>
+                        ))}
+                    </div>
 
                     {loading ? (
-                        <div className="loading-state">
-                            <div className="loading-state__spinner" />
-                            <p>Fetching your next story…</p>
+                        <div className="loading-grid-elite">
+                            {[...Array(4)].map((_, i) => <div key={i} className="skeleton" style={{ height: '380px', borderRadius: '12px' }} />)}
                         </div>
                     ) : error ? (
-                        <div className="error-state">
-                            <p>⚠ {error}</p>
-                        </div>
-                    ) : books.length === 0 ? (
-                        <div className="empty-state">
-                            <p>No books found. Try a different search or category.</p>
-                        </div>
+                        <div className="error-state-box">{error}</div>
                     ) : (
-                        <AnimatePresence>
-                            <motion.div
-                                className="books-grid"
-                                variants={containerVariants}
-                                initial="hidden"
-                                animate="visible"
-                            >
-                                {books.map((book) => (
-                                    <motion.div key={book._id} variants={cardVariants}>
+                        <div className="books-grid">
+                            <AnimatePresence>
+                                {featuredBooks.map(book => (
+                                    <motion.div 
+                                        key={book._id}
+                                        initial={{ opacity: 0, y: 20 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true }}
+                                    >
                                         <BookCard book={book} />
                                     </motion.div>
                                 ))}
-                            </motion.div>
-                        </AnimatePresence>
-                    )}
-
-                    {/* Pagination */}
-                    {pages > 1 && (
-                        <div className="pagination">
-                            {[...Array(pages).keys()].map((x) => (
-                                <button
-                                    key={x + 1}
-                                    className={`page-btn${page === x + 1 ? ' active' : ''}`}
-                                    onClick={() => setPage(x + 1)}
-                                >
-                                    {x + 1}
-                                </button>
-                            ))}
+                            </AnimatePresence>
                         </div>
                     )}
                 </div>
             </section>
 
-            {/* ── Brand Strip ── */}
-            <section className="brand-strip">
-                <motion.div
-                    className="brand-strip__track"
-                    animate={{ x: ['0%', '-50%'] }}
-                    transition={{ duration: 22, ease: 'linear', repeat: Infinity }}
-                >
-                    {Array(8).fill(['Midnight Books', '·', 'Paper. Ink. Craft.', '·', 'Stories That Move You.', '·']).flat().map((word, i) => (
-                        <span key={i} className={word === '·' ? 'brand-strip__dot' : 'brand-strip__word'}>{word}</span>
-                    ))}
-                </motion.div>
+            {/* Campus Services Section */}
+            <section className="section bg-surface">
+                <div className="container">
+                    <div className="campus-services-layout">
+                        <div className="service-promo-card glass-card">
+                            <h3 className="service-title">Used Marketplace</h3>
+                            <p>Connect with peers to trade used textbooks at fair campus rates.</p>
+                            <Link to="/marketplace">
+                                <Button variant="primary">Access Marketplace</Button>
+                            </Link>
+                        </div>
+                        
+                        <div className="service-promo-card glass-card">
+                            <h3 className="service-title">Study Groups</h3>
+                            <p>Sync with students in your courses for collaborative learning.</p>
+                            <Link to="/study-groups">
+                                <Button variant="gold">Join a Group</Button>
+                            </Link>
+                        </div>
+                    </div>
+                </div>
             </section>
         </div>
     );

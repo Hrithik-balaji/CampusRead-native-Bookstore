@@ -1,0 +1,16 @@
+.skeleton {
+  background: linear-gradient(90deg, 
+    var(--bg-surface) 25%, 
+    var(--bg-raised) 50%, 
+    var(--bg-surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes shimmer {
+  0% { background-position: 150% 0; }
+  100% { background-position: -150% 0; }
+}
+

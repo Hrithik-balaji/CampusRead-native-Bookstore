@@ -1,0 +1,204 @@
+.sg-page {
+    padding-top: 7rem;
+    padding-bottom: 5rem;
+    min-height: 100vh;
+    background: var(--bg-deep);
+}
+
+.sg-header-elite {
+    margin-bottom: 5rem;
+    text-align: center;
+}
+
+.sg-header-elite h1 {
+    font-size: 3.5rem;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.subtitle-elite {
+    font-family: var(--font-secondary);
+    color: var(--text-tertiary);
+    letter-spacing: 0.05rem;
+}
+
+.sg-layout-elite {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 3rem;
+    align-items: start;
+}
+
+/* Sidebar */
+.sg-sidebar-card {
+    padding: 2rem;
+    background: var(--bg-surface);
+}
+
+.sidebar-label {
+    font-family: var(--font-secondary);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1rem;
+    color: var(--gold-500);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.dept-filter-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+}
+
+.sg-sidebar-action {
+    padding-top: 2rem;
+    border-top: 1px solid var(--glass-border);
+}
+
+.action-note {
+    font-size: 0.85rem;
+    color: var(--text-tertiary);
+    margin-bottom: 1.25rem;
+    text-align: center;
+}
+
+/* Main Content */
+.sg-grid-elite {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2rem;
+}
+
+.sg-guild-card {
+    height: 100%;
+}
+
+.sg-card-content {
+    padding: 2rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.sg-card-top {
+    flex-grow: 1;
+}
+
+.sg-badges-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.sg-guild-title {
+    font-family: var(--font-primary);
+    font-size: 1.6rem;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+}
+
+.sg-guild-desc {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.sg-card-mid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.sg-member-stat {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.stat-count {
+    font-weight: 700;
+    color: var(--gold-400);
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+}
+
+.sg-progress-track {
+    height: 6px;
+    background: var(--bg-raised);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.sg-progress-bar {
+    height: 100%;
+    background: var(--gold-500);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+    border-radius: 3px;
+    transition: width 1s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.sg-card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--glass-border);
+}
+
+.sg-lead-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.lead-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+}
+
+.lead-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* States */
+.sg-loading-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2rem;
+}
+
+.empty-state-elite {
+    padding: 6rem 2rem;
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .sg-layout-elite {
+        grid-template-columns: 1fr;
+    }
+    
+    .dept-filter-stack {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+}

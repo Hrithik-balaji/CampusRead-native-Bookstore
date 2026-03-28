@@ -1,0 +1,17 @@
+.glass-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: var(--s-6);
+  transition: all var(--t-base);
+  overflow: hidden;
+  position: relative;
+}
+
+.glass-card--hover:hover {
+  background: var(--bg-raised);
+  transform: translateY(-8px);
+  border-color: var(--border-bright);
+  box-shadow: var(--sh-xl);
+}
+

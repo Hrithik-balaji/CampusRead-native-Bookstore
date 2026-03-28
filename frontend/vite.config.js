@@ -8,5 +8,13 @@ export default defineConfig({
   // Serve static assets from the root-level public/ folder
   // (where frames/ezgif-frame-*.jpg lives)
   publicDir: path.resolve(__dirname, '../public'),
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5001',
+        changeOrigin: true,
+      },
+    },
+  },
 })
 

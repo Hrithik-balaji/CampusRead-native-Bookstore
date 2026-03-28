@@ -5,26 +5,35 @@ const Book = require('../models/Book');
 // @access  Public
 const getBooks = async (req, res) => {
     try {
-        console.log('[DEBUG] getBooks called');
+        console.log('[DEBUG] getBooks called with query:', req.query);
         const pageSize = Number(req.query.pageSize) || 12;
         const page = Number(req.query.page) || 1;
-        const keyword = req.query.keyword
-            ? {
-                title: {
-                    $regex: req.query.keyword,
-                    $options: 'i',
-                },
-            }
-            : {};
-        const category = req.query.category ? { category: req.query.category } : {};
+        
+        let query = {};
+        
+        // Basic search
+        if (req.query.keyword) {
+            query.$or = [
+                { title: { $regex: req.query.keyword, $options: 'i' } },
+                { author: { $regex: req.query.keyword, $options: 'i' } },
+                { isbn: { $regex: req.query.keyword, $options: 'i' } }
+            ];
+        }
 
-        console.log(`[DEBUG] Querying Books with: ${JSON.stringify({ ...keyword, ...category })}`);
-        const count = await Book.countDocuments({ ...keyword, ...category });
-        const books = await Book.find({ ...keyword, ...category })
+        // Filters
+        if (req.query.category) query.category = req.query.category;
+        if (req.query.department) query.department = req.query.department;
+        if (req.query.subject) query.subject = req.query.subject;
+        if (req.query.courseCode) query.courseCodes = req.query.courseCode; // Match array
+        if (req.query.semester) query.semesters = Number(req.query.semester); // Match array
+        if (req.query.learningLevel) query.learningLevel = req.query.learningLevel;
+
+        const count = await Book.countDocuments(query);
+        const books = await Book.find(query)
             .limit(pageSize)
-            .skip(pageSize * (page - 1));
+            .skip(pageSize * (page - 1))
+            .sort({ createdAt: -1 });
 
-        console.log(`[DEBUG] Found ${books.length} books`);
         res.json({ books, page, pages: Math.ceil(count / pageSize), count });
     } catch (error) {
         console.error('[CRITICAL ERROR] getBooks failed:', error);
@@ -54,16 +63,18 @@ const getBookById = async (req, res) => {
 // @access  Private/Admin
 const createBook = async (req, res) => {
     try {
-        const { title, author, price, category, description, stock, image } = req.body;
+        const {
+            title, author, price, category, description, stock, image,
+            isbn, publisher, edition, year, pages, language, subtitle,
+            department, subject, courseCodes, semesters, learningLevel,
+            isRentable, rentalPrice, deposit, rentalStock, isFeatured
+        } = req.body;
 
         const book = new Book({
-            title,
-            author,
-            price,
-            category,
-            description,
-            stock,
-            image,
+            title, author, price, category, description, stock, image,
+            isbn, publisher, edition, year, pages, language, subtitle,
+            department, subject, courseCodes, semesters, learningLevel,
+            isRentable, rentalPrice, deposit, rentalStock, isFeatured
         });
 
         const createdBook = await book.save();
@@ -78,18 +89,22 @@ const createBook = async (req, res) => {
 // @access  Private/Admin
 const updateBook = async (req, res) => {
     try {
-        const { title, author, price, category, description, stock, image } = req.body;
-
         const book = await Book.findById(req.params.id);
 
         if (book) {
-            book.title = title || book.title;
-            book.author = author || book.author;
-            book.price = price || book.price;
-            book.category = category || book.category;
-            book.description = description || book.description;
-            book.stock = stock !== undefined ? stock : book.stock;
-            book.image = image || book.image;
+            // Update all fields from body
+            const fields = [
+                'title', 'author', 'price', 'category', 'description', 'stock', 'image',
+                'isbn', 'publisher', 'edition', 'year', 'pages', 'language', 'subtitle',
+                'department', 'subject', 'courseCodes', 'semesters', 'learningLevel',
+                'isRentable', 'rentalPrice', 'deposit', 'rentalStock', 'isFeatured'
+            ];
+
+            fields.forEach(field => {
+                if (req.body[field] !== undefined) {
+                    book[field] = req.body[field];
+                }
+            });
 
             const updatedBook = await book.save();
             res.json(updatedBook);
@@ -119,4 +134,70 @@ const deleteBook = async (req, res) => {
     }
 };
 
-module.exports = { getBooks, getBookById, createBook, updateBook, deleteBook };
+// @desc    Get recommended books
+// @route   GET /api/books/:id/recommendations
+// @access  Public
+const getRecommendedBooks = async (req, res) => {
+    try {
+        const book = await Book.findById(req.params.id);
+        if (!book) {
+            return res.status(404).json({ message: 'Book not found' });
+        }
+
+        // 1. Same course codes OR 2. Same subject OR 3. Same department
+        const query = {
+            _id: { $ne: book._id },
+            $or: [
+                { courseCodes: { $in: book.courseCodes } },
+                { subject: book.subject },
+                { department: book.department }
+            ]
+        };
+
+        const recommendations = await Book.find(query).limit(4);
+        res.json(recommendations);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Get low stock books
+// @route   GET /api/books/inventory/low-stock
+// @access  Private/Admin
+const getLowStockBooks = async (req, res) => {
+    try {
+        const threshold = Number(req.query.threshold) || 5;
+        const books = await Book.find({ stock: { $lte: threshold } });
+        res.json(books);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Fetch book by ISBN
+// @route   GET /api/books/isbn/:isbn
+// @access  Public
+const getBookByIsbn = async (req, res) => {
+    try {
+        const book = await Book.findOne({ isbn: req.params.isbn });
+
+        if (book) {
+            res.json(book);
+        } else {
+            res.status(404).json({ message: 'Book not found' });
+        }
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+module.exports = { 
+    getBooks, 
+    getBookById, 
+    getBookByIsbn,
+    createBook, 
+    updateBook, 
+    deleteBook,
+    getRecommendedBooks,
+    getLowStockBooks 
+};

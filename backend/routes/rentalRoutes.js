@@ -3,12 +3,14 @@ const router = express.Router();
 const {
     createRentalRequest,
     getUserRentals,
-    updateRentalStatus
+    updateRentalStatus,
+    getOverdueRentals
 } = require('../controllers/rentalController');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, admin } = require('../middleware/authMiddleware');
 
 router.post('/request', protect, createRentalRequest);
 router.get('/user', protect, getUserRentals);
+router.get('/overdue', protect, admin, getOverdueRentals);
 router.put('/:id/status', protect, updateRentalStatus);
 
 module.exports = router;

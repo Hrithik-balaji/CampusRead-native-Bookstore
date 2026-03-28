@@ -110,8 +110,31 @@ const updateRentalStatus = async (req, res) => {
     }
 };
 
+// @desc    Get overdue rentals
+// @route   GET /api/rentals/overdue
+// @access  Private/Admin
+const getOverdueRentals = async (req, res) => {
+    try {
+        const today = new Date();
+
+        const overdueRentals = await RentalRequest.find({
+            status: 'accepted',
+            end_date: { $lt: today }
+        })
+        .populate('book', 'title cover_image author')
+        .populate('renter', 'name email')
+        .populate('owner', 'name email')
+        .sort({ end_date: 1 });
+
+        res.status(200).json(overdueRentals);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 module.exports = {
     createRentalRequest,
     getUserRentals,
-    updateRentalStatus
+    updateRentalStatus,
+    getOverdueRentals
 };

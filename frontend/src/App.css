@@ -2,7 +2,7 @@
    APP SHELL
    ═══════════════════════════════════════════════════════════ */
 
-.app {
+.app-shell {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -15,153 +15,147 @@
 }
 
 /* ═══════════════════════════════════════════════════════════
-   LAYOUT UTILITIES
+   GLOBAL COMPONENT DEFS
    ═══════════════════════════════════════════════════════════ */
 
-.container {
-  max-width: var(--max-w-content);
-  margin: 0 auto;
-  padding: 0 clamp(1.25rem, 5vw, 3rem);
-}
-
-.section-pad {
-  padding-top: clamp(4rem, 8vw, 7rem);
-  padding-bottom: clamp(4rem, 8vw, 7rem);
-}
-
-/* ═══════════════════════════════════════════════════════════
-   DIVIDER
-   ═══════════════════════════════════════════════════════════ */
-
-.divider {
-  height: 1px;
-  background: linear-gradient(90deg,
-    transparent,
-    rgba(196,154,56,.15) 30%,
-    rgba(196,154,56,.15) 70%,
-    transparent
-  );
-  border: none;
-  margin: 0;
-}
-
-/* ═══════════════════════════════════════════════════════════
-   LOADING & SKELETON
-   ═══════════════════════════════════════════════════════════ */
-
-.loading-screen {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 60vh;
-  gap: var(--sp-4);
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.loading-ring {
-  width: 40px;
-  height: 40px;
-  border: 2px solid var(--bg-overlay);
-  border-top-color: var(--color-primary);
-  border-radius: 50%;
-  animation: ring-spin 0.85s linear infinite;
-}
-
-@keyframes ring-spin {
-  to { transform: rotate(360deg); }
-}
-
-.skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--bg-surface)       0%,
-    var(--bg-raised)   45%,
-    var(--bg-overlay)  55%,
-    var(--bg-surface)      100%
-  );
-  background-size: 250% 100%;
-  animation: skeleton-shimmer 1.8s ease-in-out infinite;
-  border-radius: var(--radius-sm);
-}
-
-@keyframes skeleton-shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   GLOBAL BUTTON CLASSES
-   ═══════════════════════════════════════════════════════════ */
-
+/* Buttons — Elite Glass & Gold */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-2);
-  padding: 0.75rem 1.75rem;
+  gap: var(--s-2);
+  padding: 0.8rem 1.8rem;
   border-radius: var(--radius-full);
-  font-family: var(--font-body);
-  font-size: 0.9rem;
   font-weight: 600;
-  letter-spacing: 0.025em;
-  transition: all var(--t-base);
-  cursor: pointer;
-  border: none;
-  white-space: nowrap;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  transition: var(--t-base);
+  user-select: none;
 }
 
 .btn-primary {
   background: var(--color-primary);
   color: var(--text-inverse);
-  box-shadow: var(--elev-gold);
+  box-shadow: var(--sh-gold);
 }
+
 .btn-primary:hover {
   background: var(--color-primary-light);
   transform: translateY(-2px);
-  box-shadow: 0 12px 40px rgba(196,154,56,.30);
-}
-
-.btn-ghost {
-  background: transparent;
-  color: var(--text-primary);
-  border: 1px solid rgba(255,255,255,.1);
-}
-.btn-ghost:hover {
-  background: rgba(255,255,255,.04);
-  border-color: rgba(255,255,255,.2);
+  box-shadow: 0 8px 24px rgba(196, 154, 56, 0.4);
 }
 
 .btn-outline {
-  background: transparent;
+  border: 1px solid var(--gold-700);
   color: var(--color-primary);
-  border: 1px solid rgba(196,154,56,.4);
 }
+
 .btn-outline:hover {
-  background: rgba(196,154,56,.08);
-  border-color: var(--color-primary);
+  background: rgba(196, 154, 56, 0.05);
+  border-color: var(--gold-500);
+  color: var(--gold-400);
+}
+
+.btn-ghost {
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+}
+
+/* Inputs — Refined Stealth */
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.input-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-left: var(--s-1);
+}
+
+.input-field {
+  background: var(--bg-surface);
+  border: 1px solid var(--text-faint);
+  border-radius: var(--radius-md);
+  padding: 0.8rem 1.2rem;
+  color: var(--text-primary);
+  font-family: inherit;
+  transition: var(--t-base);
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--gold-500);
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 4px rgba(196, 154, 56, 0.1);
+}
+
+/* Cards — Academic Heirloom */
+.book-card-premium {
+  padding: var(--s-4);
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  transition: var(--t-base);
+}
+
+.book-card-premium:hover {
+  background: var(--bg-raised);
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-6px);
+  box-shadow: var(--sh-xl);
+}
+
+/* Chips — Course Codes */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.8rem;
+  background: var(--bg-overlay);
+  border: 1px solid var(--text-faint);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: var(--t-base);
+}
+
+.chip:hover {
+  border-color: var(--gold-700);
+  color: var(--gold-500);
 }
 
 /* ═══════════════════════════════════════════════════════════
-   BADGE
+   LOADING & STATES
    ═══════════════════════════════════════════════════════════ */
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.7rem;
-  border-radius: var(--radius-full);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.skeleton {
+  background: linear-gradient(90deg, 
+    var(--bg-surface) 25%, 
+    var(--bg-raised) 50%, 
+    var(--bg-surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+  border-radius: var(--radius-sm);
 }
 
-.badge-gold {
-  background: rgba(196,154,56,.12);
-  color: var(--gold-400);
-  border: 1px solid rgba(196,154,56,.2);
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.fade-in {
+  animation: fadeIn 0.6s var(--ease-in-out);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }

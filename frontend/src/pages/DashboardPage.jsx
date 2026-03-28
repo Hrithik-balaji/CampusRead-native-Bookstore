@@ -2,7 +2,18 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import Button from '../components/ui/Button';
+import Badge from '../components/ui/Badge';
+import Chip from '../components/ui/Chip';
+import Card from '../components/ui/Card';
 import './DashboardPage.css';
+
+const UserIcon = () => (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+    </svg>
+);
 
 const DashboardPage = () => {
     const { userInfo } = useAuth();
@@ -13,6 +24,9 @@ const DashboardPage = () => {
     const [incomingRequests, setIncomingRequests] = useState([]);
     const [outgoingRequests, setOutgoingRequests] = useState([]);
     const [loading, setLoading] = useState(true);
+    
+    // Filtering for listings
+    const [listingFilter, setListingFilter] = useState('all'); 
 
     useEffect(() => {
         if (!userInfo) {
@@ -22,22 +36,13 @@ const DashboardPage = () => {
 
         const fetchDashboardData = async () => {
             try {
-                // Fetch user's listings
-                // We'll reuse the marketplace browse but filter by owner via query or just fetch all and filter client side.
-                // Wait, we don't have a specific `GET /api/marketplace/books/me` route, 
-                // but we can just filter by user ID on the client for this simulation if we have to,
-                // actually, let's create a specialized route if needed, OR just fetch all and filter, since it's a test app.
-                // It's cleaner to add an owner query to the backend: /api/marketplace/books?owner=xyz
-                // Wait, our marketplace getListings API doesn't support owner query directly yet. 
-                // It's fine to fetch all and filter for now:
                 const { data: allBooks } = await api.get('/marketplace/books');
-                const userListings = allBooks.filter(b => b.owner._id === userInfo._id);
+                const userListings = allBooks.filter(b => b.owner?._id === userInfo._id);
                 setMyListings(userListings);
 
-                // Fetch rentals
                 const { data: rentals } = await api.get('/rentals/user');
-                setIncomingRequests(rentals.incoming);
-                setOutgoingRequests(rentals.outgoing);
+                setIncomingRequests(rentals.incoming || []);
+                setOutgoingRequests(rentals.outgoing || []);
             } catch (err) {
                 console.error("Failed to load dashboard data", err);
             } finally {
@@ -51,146 +56,199 @@ const DashboardPage = () => {
     const handleUpdateStatus = async (rentalId, newStatus) => {
         try {
             await api.put(`/rentals/${rentalId}/status`, { status: newStatus });
-            // Refresh
             const { data: rentals } = await api.get('/rentals/user');
-            setIncomingRequests(rentals.incoming);
-            setOutgoingRequests(rentals.outgoing);
+            setIncomingRequests(rentals.incoming || []);
+            setOutgoingRequests(rentals.outgoing || []);
         } catch (err) {
-            alert(err.response?.data?.message || 'Failed to update status');
+            console.error("Status update failed", err);
         }
     };
 
-    if (loading) return <div className="loading-screen"><div className="loading-ring"></div></div>;
+    if (loading) return (
+        <div className="dashboard-page">
+            <div className="container" style={{ display: 'flex', justifyContent: 'center', minHeight: '60vh', alignItems: 'center' }}>
+                <div className="loading-ring"></div>
+            </div>
+        </div>
+    );
 
     return (
         <div className="dashboard-page">
-            <div className="container dashboard-container">
-                <header className="dashboard-header">
-                    <h1 className="dashboard-title">Dashboard</h1>
-                    <p className="dashboard-sub">Manage your listings, track rentals, and view your activity.</p>
+            <div className="container">
+                <header className="dash-header-elite">
+                    <div className="dash-profile-brief">
+                        <div className="dash-avatar">
+                            <UserIcon />
+                        </div>
+                        <div className="dash-user-info">
+                            <h1 className="dash-welcome">The Academic Terminal</h1>
+                            <p className="dash-user-name">{userInfo?.name} <Badge variant="gold">{userInfo?.role || 'Scholar'}</Badge></p>
+                        </div>
+                    </div>
                 </header>
 
-                <div className="dashboard-tabs">
-                    <button className={`tab-btn ${activeTab === 'listings' ? 'active' : ''}`} onClick={() => setActiveTab('listings')}>
-                        My Listings ({myListings.length})
-                    </button>
-                    <button className={`tab-btn ${activeTab === 'incoming' ? 'active' : ''}`} onClick={() => setActiveTab('incoming')}>
-                        Incoming Requests ({incomingRequests.length})
-                    </button>
-                    <button className={`tab-btn ${activeTab === 'outgoing' ? 'active' : ''}`} onClick={() => setActiveTab('outgoing')}>
-                        My Rentals ({outgoingRequests.length})
-                    </button>
+                <div className="dash-stats-row">
+                    <Card className="stat-plate-elite">
+                        <span className="plate-label">Portfolio Size</span>
+                        <span className="plate-value">{myListings.length}</span>
+                        <span className="plate-sub">Active Volumes</span>
+                    </Card>
+                    <Card className="stat-plate-elite highlight">
+                        <span className="plate-label">Exchange Flux</span>
+                        <span className="plate-value">{incomingRequests.length}</span>
+                        <span className="plate-sub">Pending Requests</span>
+                    </Card>
+                    <Card className="stat-plate-elite">
+                        <span className="plate-label">Leased Items</span>
+                        <span className="plate-value">{outgoingRequests.length}</span>
+                        <span className="plate-sub">Current Rentals</span>
+                    </Card>
                 </div>
 
-                <div className="dashboard-content">
+                <div className="dash-tabs-elite">
+                    {['listings', 'incoming', 'outgoing'].map(tab => (
+                        <button 
+                            key={tab}
+                            className={`dash-tab-btn ${activeTab === tab ? 'active' : ''}`}
+                            onClick={() => setActiveTab(tab)}
+                        >
+                            {tab === 'listings' ? 'Repository' : tab === 'incoming' ? 'Incoming' : 'My Rentals'}
+                        </button>
+                    ))}
+                </div>
+
+                <main className="dash-content-elite">
                     {activeTab === 'listings' && (
-                        <div className="dash-section">
-                            <div className="dash-section-header">
-                                <h2>Your Book Listings</h2>
-                                <Link to="/marketplace/add" className="btn btn-ghost" style={{padding: '0.4rem 1rem'}}>+ New Listing</Link>
+                        <Card className="dash-registry-card">
+                            <div className="registry-header">
+                                <h3>Volume Registry</h3>
+                                <div className="registry-actions">
+                                    <select 
+                                        className="elite-select-sm"
+                                        value={listingFilter} 
+                                        onChange={(e) => setListingFilter(e.target.value)}
+                                    >
+                                        <option value="all">All Statuses</option>
+                                        <option value="available">Available</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="sold">Sold</option>
+                                    </select>
+                                    <Link to="/marketplace/add">
+                                        <Button variant="primary" size="sm">+ List Volume</Button>
+                                    </Link>
+                                </div>
                             </div>
                             
-                            {myListings.length === 0 ? (
-                                <div className="empty-state">You haven't listed any books yet.</div>
-                            ) : (
-                                <div className="dash-table-wrap">
-                                    <table className="dash-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Title</th>
-                                                <th>Category</th>
-                                                <th>Status</th>
-                                                <th>Rental Price</th>
-                                                <th>Actions</th>
+                            <div className="registry-table-scroll">
+                                <table className="elite-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Manifest Title</th>
+                                            <th>Category</th>
+                                            <th>Status</th>
+                                            <th>Yield</th>
+                                            <th>Control</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {myListings
+                                            .filter(book => listingFilter === 'all' ? true : book.availability_status.toLowerCase() === listingFilter)
+                                            .map(book => (
+                                            <tr key={book._id}>
+                                                <td className="cell-title">
+                                                    <Link to={`/marketplace/${book._id}`}>{book.title}</Link>
+                                                </td>
+                                                <td className="cell-meta">{book.category}</td>
+                                                <td><Badge variant={book.availability_status === 'Available' ? 'success' : 'outline'}>{book.availability_status}</Badge></td>
+                                                <td className="cell-yield">₹{book.rental_price}<small>/d</small></td>
+                                                <td>
+                                                    <Link to={`/marketplace/${book._id}`}>
+                                                        <Button variant="ghost" size="sm">Inspect</Button>
+                                                    </Link>
+                                                </td>
                                             </tr>
-                                        </thead>
-                                        <tbody>
-                                            {myListings.map(book => (
-                                                <tr key={book._id}>
-                                                    <td>
-                                                        <Link to={`/marketplace/${book._id}`} className="dash-link">
-                                                            {book.title}
-                                                        </Link>
-                                                    </td>
-                                                    <td>{book.category}</td>
-                                                    <td><span className={`status-badge status-${book.availability_status.toLowerCase()}`}>{book.availability_status}</span></td>
-                                                    <td>${book.rental_price}/day</td>
-                                                    <td>
-                                                        {/* In a real app we'd have edit/delete here */}
-                                                        <Link to={`/marketplace/${book._id}`} className="dash-link">View</Link>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            )}
-                        </div>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </Card>
                     )}
 
                     {activeTab === 'incoming' && (
-                        <div className="dash-section">
-                            <div className="dash-section-header">
-                                <h2>Incoming Rental Requests</h2>
-                            </div>
+                        <div className="dash-req-grid">
                             {incomingRequests.length === 0 ? (
-                                <div className="empty-state">No one has requested to rent your books yet.</div>
+                                <div className="dash-empty-state glass-card">
+                                    <h3>No incoming transmissions.</h3>
+                                    <p>Your volumes are awaiting scholarship requests.</p>
+                                </div>
                             ) : (
-                                <div className="dash-grid">
-                                    {incomingRequests.map(req => (
-                                        <div key={req._id} className="dash-card">
-                                            <div className="dash-card-header">
-                                                <h4>{req.book?.title}</h4>
-                                                <span className={`status-badge status-${req.status}`}>{req.status}</span>
+                                incomingRequests.map(req => (
+                                    <Card key={req._id} className="req-card-elite">
+                                        <div className="req-header">
+                                            <h4>{req.book?.title}</h4>
+                                            <Badge variant={req.status === 'pending' ? 'gold' : 'info'}>{req.status}</Badge>
+                                        </div>
+                                        <div className="req-body">
+                                            <div className="req-meta-item">
+                                                <span className="label">Scholar</span>
+                                                <span className="value">{req.renter.name}</span>
                                             </div>
-                                            <div className="dash-card-body">
-                                                <p><strong>Renter:</strong> {req.renter.name} ({req.renter.email})</p>
-                                                <p><strong>Period:</strong> {new Date(req.start_date).toLocaleDateString()} — {new Date(req.end_date).toLocaleDateString()}</p>
+                                            <div className="req-meta-item">
+                                                <span className="label">Duration</span>
+                                                <span className="value">{new Date(req.start_date).toLocaleDateString()} - {new Date(req.end_date).toLocaleDateString()}</span>
                                             </div>
-                                            {req.status === 'pending' && (
-                                                <div className="dash-card-actions">
-                                                    <button onClick={() => handleUpdateStatus(req._id, 'accepted')} className="btn btn-primary btn-sm">Accept</button>
-                                                    <button onClick={() => handleUpdateStatus(req._id, 'rejected')} className="btn btn-ghost btn-sm">Reject</button>
-                                                </div>
-                                            )}
-                                            {req.status === 'accepted' && (
-                                                <div className="dash-card-actions">
-                                                    <button onClick={() => handleUpdateStatus(req._id, 'returned')} className="btn btn-ghost btn-sm">Mark as Returned</button>
-                                                </div>
+                                        </div>
+                                        <div className="req-footer">
+                                            {req.status === 'pending' ? (
+                                                <>
+                                                    <Button variant="primary" size="sm" onClick={() => handleUpdateStatus(req._id, 'accepted')}>Authorize</Button>
+                                                    <Button variant="ghost" size="sm" onClick={() => handleUpdateStatus(req._id, 'rejected')}>Dismiss</Button>
+                                                </>
+                                            ) : req.status === 'accepted' ? (
+                                                <Button variant="outline" size="sm" style={{ width: '100%' }} onClick={() => handleUpdateStatus(req._id, 'returned')}>Register Return</Button>
+                                            ) : (
+                                                <span className="status-note">Transmission closed.</span>
                                             )}
                                         </div>
-                                    ))}
-                                </div>
+                                    </Card>
+                                ))
                             )}
                         </div>
                     )}
 
                     {activeTab === 'outgoing' && (
-                        <div className="dash-section">
-                            <div className="dash-section-header">
-                                <h2>Books You've Requested</h2>
-                            </div>
+                        <div className="dash-req-grid">
                             {outgoingRequests.length === 0 ? (
-                                <div className="empty-state">You haven't requested any books.</div>
+                                <div className="dash-empty-state glass-card">
+                                    <h3>No active acquisitions.</h3>
+                                    <p>Browse the marketplace to initiate a rental sequence.</p>
+                                </div>
                             ) : (
-                                <div className="dash-grid">
-                                    {outgoingRequests.map(req => (
-                                        <div key={req._id} className="dash-card">
-                                            <div className="dash-card-header">
-                                                <h4>{req.book?.title}</h4>
-                                                <span className={`status-badge status-${req.status}`}>{req.status}</span>
+                                outgoingRequests.map(req => (
+                                    <Card key={req._id} className="req-card-elite">
+                                        <div className="req-header">
+                                            <h4>{req.book?.title}</h4>
+                                            <Badge variant={req.status === 'pending' ? 'gold' : 'info'}>{req.status}</Badge>
+                                        </div>
+                                        <div className="req-body">
+                                            <div className="req-meta-item">
+                                                <span className="label">Patron</span>
+                                                <span className="value">{req.owner.name}</span>
                                             </div>
-                                            <div className="dash-card-body">
-                                                <p><strong>Owner:</strong> {req.owner.name} ({req.owner.email})</p>
-                                                <p><strong>Period:</strong> {new Date(req.start_date).toLocaleDateString()} — {new Date(req.end_date).toLocaleDateString()}</p>
+                                            <div className="req-meta-item">
+                                                <span className="label">Period</span>
+                                                <span className="value">{new Date(req.start_date).toLocaleDateString()} - {new Date(req.end_date).toLocaleDateString()}</span>
                                             </div>
                                         </div>
-                                    ))}
-                                </div>
+                                        <div className="req-footer">
+                                            <Button variant="ghost" size="sm" style={{ width: '100%' }}>Transaction Receipt</Button>
+                                        </div>
+                                    </Card>
+                                ))
                             )}
                         </div>
                     )}
-                </div>
+                </main>
             </div>
         </div>
     );

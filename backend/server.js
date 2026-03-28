@@ -7,6 +7,8 @@ const connectDB = require('./config/db');
 // Load env vars
 dotenv.config();
 
+const allowedOriginPattern = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
 // Connect to database
 // Connect to database and Start Server
 const startServer = async () => {
@@ -20,8 +22,15 @@ const startServer = async () => {
         app.use(express.json());
         app.use(cookieParser());
         app.use(cors({
-            origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
-            methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+            origin: (origin, callback) => {
+                if (!origin || allowedOriginPattern.test(origin)) {
+                    callback(null, true);
+                    return;
+                }
+
+                callback(new Error(`CORS blocked for origin: ${origin}`));
+            },
+            methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
             allowedHeaders: ['Content-Type', 'Authorization', 'x-csrf-token'],
             credentials: true,
             maxAge: 600
@@ -38,7 +47,16 @@ const startServer = async () => {
         app.use('/api/reviews', require('./routes/reviewRoutes'));
         app.use('/api/marketplace/books', require('./routes/marketplaceRoutes'));
         app.use('/api/rentals', require('./routes/rentalRoutes'));
-
+        
+        // New Academic & E-commerce Routes
+        app.use('/api/course-codes', require('./routes/courseCodeRoutes'));
+        app.use('/api/semesters', require('./routes/semesterRoutes'));
+        app.use('/api/faculty-recommendations', require('./routes/facultyRecommendationRoutes'));
+        app.use('/api/study-groups', require('./routes/studyGroupRoutes'));
+        app.use('/api/orders', require('./routes/orderRoutes'));
+        app.use('/api/admin/analytics', require('./routes/analyticsRoutes'));
+        app.use('/api/wishlist', require('./routes/wishlistRoutes'));
+        app.use('/api/recommendations', require('./routes/recommendationRoutes'));
 
         // Error Handling Middleware
         app.use((err, req, res, next) => {

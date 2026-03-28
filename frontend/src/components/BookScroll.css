@@ -1,14 +1,12 @@
 /* ──────────────────────────────────────────
-   BookScroll — Scrollytelling Hero Styles
+   BookScroll — Elite Scrollytelling
    ────────────────────────────────────────── */
 
-/* Scroll container: 400vh gives 4× viewport scrolling */
 .book-scroll-container {
   height: 400vh;
   background: var(--bg-base);
 }
 
-/* The sticky wrapper that holds canvas + overlays */
 .book-scroll-sticky {
   position: sticky;
   top: 0;
@@ -21,15 +19,13 @@
   justify-content: center;
 }
 
-/* Canvas fills viewport */
 .book-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.4s var(--ease-in-out);
 }
-
 
 /* ── Loader ─────────────────────────── */
 .book-loader {
@@ -39,29 +35,22 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
+  gap: var(--s-6);
   z-index: 20;
-  background: var(--bg-primary);
+  background: var(--bg-base);
 }
 
 .book-loader__ring {
-  width: 80px;
-  height: 80px;
-  animation: spin 1.4s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  width: 64px;
+  height: 64px;
 }
 
 .book-loader__text {
-  font-family: 'Inter', sans-serif;
-  font-size: 0.875rem;
-  letter-spacing: 0.12em;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  letter-spacing: 0.2rem;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--text-muted);
 }
 
 /* ── Scene Text Overlays ─────────────── */
@@ -69,8 +58,8 @@
   position: absolute;
   z-index: 10;
   pointer-events: none;
-  padding: 0 clamp(1.5rem, 6vw, 5rem);
-  max-width: min(620px, 90vw);
+  padding: 0 var(--s-8);
+  max-width: 800px;
   will-change: transform, opacity;
 }
 
@@ -79,124 +68,86 @@
   top: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
-  padding-left: 1rem;
-  padding-right: 1rem;
 }
 
 .scene-overlay--left {
-  left: clamp(1.5rem, 8vw, 8rem);
+  left: var(--s-16);
   top: 50%;
   transform: translateY(-50%);
   text-align: left;
 }
 
 .scene-overlay--right {
-  right: clamp(1.5rem, 8vw, 8rem);
+  right: var(--s-16);
   top: 50%;
   transform: translateY(-50%);
   text-align: right;
 }
 
 .scene-overlay__title {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: clamp(2.25rem, 5.5vw, 4.5rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
-  margin: 0 0 0.75rem;
-  text-shadow: 0 4px 40px rgba(0, 0, 0, 0.8);
+  margin-bottom: var(--s-4);
+  text-shadow: 0 4px 60px rgba(0, 0, 0, 0.4);
 }
 
 .scene-overlay__sub {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: clamp(1rem, 2vw, 1.25rem);
-  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  color: var(--gold-400);
   font-weight: 400;
-  letter-spacing: 0.02em;
-  margin: 0;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.7);
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
 }
 
-/* CTA button — pointer-events re-enabled */
 .scene-overlay__cta {
   pointer-events: all;
-  display: inline-block;
-  margin-top: 1.75rem;
-  padding: 0.875rem 2.25rem;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-  color: #1a1a1a;
-  font-family: 'Inter', sans-serif;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  border-radius: 50px;
-  text-decoration: none;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-  box-shadow: 0 0 30px rgba(207, 177, 96, 0.25);
-}
-
-.scene-overlay__cta:hover {
-  transform: translateY(-3px) scale(1.04);
-  box-shadow: 0 12px 40px rgba(207, 177, 96, 0.45);
-  color: #000;
+  margin-top: var(--s-8);
 }
 
 /* ── Scroll Hint ─────────────────────── */
 .scroll-hint {
   position: absolute;
-  bottom: 2.5rem;
+  bottom: var(--s-10);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--s-2);
   z-index: 15;
   pointer-events: none;
 }
 
 .scroll-hint span {
-  font-family: 'Inter', sans-serif;
   font-size: 0.7rem;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--text-muted);
 }
 
 .scroll-hint__line {
   width: 1px;
-  height: 50px;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.3), transparent);
+  height: 60px;
+  background: linear-gradient(to bottom, var(--gold-500), transparent);
   animation: scrollPulse 2s ease-in-out infinite;
 }
 
 @keyframes scrollPulse {
-
-  0%,
-  100% {
-    opacity: 0.3;
-    transform: scaleY(0.7);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scaleY(1);
-  }
+  0%, 100% { opacity: 0.3; transform: scaleY(0.7); }
+  50% { opacity: 1; transform: scaleY(1); }
 }
 
-/* ── Mobile ──────────────────────────── */
-@media (max-width: 600px) {
-
-  .scene-overlay--left,
-  .scene-overlay--right {
-    left: 50%;
-    right: auto;
-    transform: translate(-50%, -50%);
-    text-align: center;
-  }
-
-  .scene-overlay__title {
-    font-size: clamp(1.8rem, 8vw, 2.5rem);
+@media (max-width: 768px) {
+  .scene-overlay {
+    left: 50% !important;
+    right: auto !important;
+    transform: translate(-50%, -50%) !important;
+    text-align: center !important;
+    width: 100%;
   }
 }

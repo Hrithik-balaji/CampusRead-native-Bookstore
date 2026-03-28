@@ -1,0 +1,100 @@
+.rec-page {
+    padding-top: 7rem;
+    padding-bottom: 5rem;
+    min-height: 100vh;
+}
+
+.rec-page-header {
+    text-align: center;
+    margin-bottom: 5rem;
+}
+
+.rec-page-header h1 {
+    font-size: 3.5rem;
+    margin: 1rem 0 0.75rem;
+}
+
+.rec-page-section {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.rec-page-section:last-child {
+    border-bottom: none;
+}
+
+.rec-page-sec-title {
+    font-family: var(--font-primary);
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--text-primary) 0%, var(--gold-400) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.rec-page-sec-sub {
+    font-size: 0.95rem;
+    color: var(--text-tertiary);
+    margin-bottom: 2rem;
+}
+
+/* ─── Faculty Rec Blocks ─────────────────────────────────────────────────────── */
+.faculty-recs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+}
+
+.faculty-rec-block {
+    padding: 2rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+}
+
+.faculty-rec-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.faculty-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(212, 175, 55, 0.1);
+    border: 2px solid var(--gold-500);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-primary);
+    font-size: 1.3rem;
+    color: var(--gold-400);
+    flex-shrink: 0;
+}
+
+.faculty-name {
+    display: block;
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.faculty-dept {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-tertiary);
+}
+
+.faculty-note {
+    font-style: italic;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--gold-500);
+    margin-bottom: 2rem;
+    background: rgba(212, 175, 55, 0.05);
+    border-radius: 0 8px 8px 0;
+}

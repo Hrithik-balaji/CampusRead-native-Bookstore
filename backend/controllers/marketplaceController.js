@@ -15,7 +15,10 @@ const getListings = async (req, res) => {
             query.condition = req.query.condition;
         }
         if (req.query.search) {
-            query.title = { $regex: req.query.search, $options: 'i' };
+            query.$or = [
+                { title: { $regex: req.query.search, $options: 'i' } },
+                { author: { $regex: req.query.search, $options: 'i' } }
+            ];
         }
 
         const listings = await BookListing.find(query)
@@ -121,10 +124,63 @@ const deleteListing = async (req, res) => {
     }
 };
 
+// @desc    Mark listing as sold
+// @route   PATCH /api/marketplace/books/:id/sold
+// @access  Private (Owner only)
+const markSold = async (req, res) => {
+    try {
+        const listing = await BookListing.findById(req.params.id);
+
+        if (!listing) {
+            return res.status(404).json({ message: 'Listing not found' });
+        }
+
+        if (listing.owner.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+            return res.status(401).json({ message: 'User not authorized' });
+        }
+
+        listing.availability_status = 'Sold';
+        listing.moderationStatus = 'Sold';
+        await listing.save();
+
+        res.status(200).json(listing);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Moderate a listing
+// @route   PATCH /api/marketplace/books/:id/moderate
+// @access  Private (Admin only)
+const moderateListing = async (req, res) => {
+    try {
+        const { status } = req.body; // Approved, Rejected
+        if (!['Approved', 'Rejected'].includes(status)) {
+            return res.status(400).json({ message: 'Invalid moderation status' });
+        }
+
+        const listing = await BookListing.findByIdAndUpdate(
+            req.params.id,
+            { moderationStatus: status },
+            { new: true }
+        );
+
+        if (!listing) {
+            return res.status(404).json({ message: 'Listing not found' });
+        }
+
+        res.status(200).json(listing);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 module.exports = {
     getListings,
     getListingById,
     createListing,
     updateListing,
-    deleteListing
+    deleteListing,
+    markSold,
+    moderateListing
 };

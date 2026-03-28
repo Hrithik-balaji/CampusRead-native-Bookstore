@@ -5,9 +5,11 @@ const {
     getListingById,
     createListing,
     updateListing,
-    deleteListing
+    deleteListing,
+    markSold,
+    moderateListing
 } = require('../controllers/marketplaceController');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, admin } = require('../middleware/authMiddleware');
 
 router.route('/')
     .get(getListings)
@@ -17,5 +19,8 @@ router.route('/:id')
     .get(getListingById)
     .put(protect, updateListing)
     .delete(protect, deleteListing);
+
+router.patch('/:id/sold', protect, markSold);
+router.patch('/:id/moderate', protect, admin, moderateListing);
 
 module.exports = router;

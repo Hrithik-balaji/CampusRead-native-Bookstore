@@ -1,242 +1,188 @@
-const mongoose = require('mongoose');
 const dotenv = require('dotenv');
-const bcrypt = require('bcryptjs'); // Needed for password hashing if User model doesn't pre-save hash, but let's check User model first. 
-// Actually, looking at the existing code, it doesn't seem to import bcrypt here, implying the User model might handle it or it's manual.
-// Wait, the existing code just does `await User.create(adminUser)`. 
-// If User model has a pre-save hook for hashing, we are abundant.
-// Let's assume standard User model behavior. 
-
-const Book = require('./models/Book');
-const User = require('./models/User');
-const Review = require('./models/Review');
+const bcrypt = require('bcryptjs');
+const users = require('./data/users');
+const books = require('./data/books');
 const connectDB = require('./config/db');
+
+// Models
+const User = require('./models/User');
+const Book = require('./models/Book');
+const CourseCode = require('./models/CourseCode');
+const SemesterCollection = require('./models/SemesterCollection');
+const FacultyRecommendation = require('./models/FacultyRecommendation');
+const StudyGroup = require('./models/StudyGroup');
+const BookListing = require('./models/BookListing');
+const Order = require('./models/Order');
+const Wishlist = require('./models/Wishlist');
 
 dotenv.config();
 
-const sampleBooks = [
-    {
-        title: 'The Great Gatsby',
-        author: 'F. Scott Fitzgerald',
-        price: 12.99,
-        category: 'Fiction',
-        description: 'A story of the mysteriously wealthy Jay Gatsby and his love for the beautiful Daisy Buchanan.',
-        stock: 25,
-        image: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400',
-    },
-    {
-        title: 'To Kill a Mockingbird',
-        author: 'Harper Lee',
-        price: 14.99,
-        category: 'Fiction',
-        description: 'The unforgettable novel of a childhood in a sleepy Southern town and the crisis of conscience that rocked it.',
-        stock: 30,
-        image: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400',
-    },
-    {
-        title: 'A Brief History of Time',
-        author: 'Stephen Hawking',
-        price: 18.99,
-        category: 'Science',
-        description: 'A landmark volume in science writing by one of the great minds of our time.',
-        stock: 20,
-        image: 'https://images.unsplash.com/photo-1462275646964-a0e3f8e6c541?w=400',
-    },
-    {
-        title: 'Sapiens: A Brief History of Humankind',
-        author: 'Yuval Noah Harari',
-        price: 19.99,
-        category: 'History',
-        description: 'A groundbreaking narrative of humanity\'s creation and evolution.',
-        stock: 15,
-        image: 'https://images.unsplash.com/photo-1589998059171-988d887df646?w=400',
-    },
-    {
-        title: 'Steve Jobs',
-        author: 'Walter Isaacson',
-        price: 16.99,
-        category: 'Biography',
-        description: 'The exclusive biography of Steve Jobs based on interviews with Jobs himself.',
-        stock: 18,
-        image: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400',
-    },
-    {
-        title: 'The Hobbit',
-        author: 'J.R.R. Tolkien',
-        price: 15.99,
-        category: 'Fantasy',
-        description: 'A timeless classic about the adventures of Bilbo Baggins.',
-        stock: 22,
-        image: 'https://images.unsplash.com/photo-1518744386442-2d48ac47a7eb?w=400',
-    },
-    {
-        title: 'The Da Vinci Code',
-        author: 'Dan Brown',
-        price: 13.99,
-        category: 'Mystery',
-        description: 'A thrilling mystery involving symbology, art, and ancient secrets.',
-        stock: 28,
-        image: 'https://images.unsplash.com/photo-1509021436665-8f07dbf5bf1d?w=400',
-    },
-    {
-        title: 'Pride and Prejudice',
-        author: 'Jane Austen',
-        price: 11.99,
-        category: 'Romance',
-        description: 'A romantic novel of manners following the Bennet family.',
-        stock: 35,
-        image: 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400',
-    },
-    {
-        title: 'The Catcher in the Rye',
-        author: 'J.D. Salinger',
-        price: 13.49,
-        category: 'Fiction',
-        description: 'The story of Holden Caulfield and teenage angst and alienation.',
-        stock: 19,
-        image: 'https://images.unsplash.com/photo-1476275466078-4007374efbbe?w=400',
-    },
-    {
-        title: 'Cosmos',
-        author: 'Carl Sagan',
-        price: 17.99,
-        category: 'Science',
-        description: 'A journey through space and time, exploring the origins of life and the universe.',
-        stock: 14,
-        image: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=400',
-    },
-    {
-        title: '1984',
-        author: 'George Orwell',
-        price: 12.49,
-        category: 'Fiction',
-        description: 'A dystopian social science fiction novel about totalitarianism.',
-        stock: 27,
-        image: 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=400',
-    },
-    {
-        title: 'The Art of War',
-        author: 'Sun Tzu',
-        price: 9.99,
-        category: 'Non-Fiction',
-        description: 'A ancient Chinese military treatise on strategy and tactics.',
-        stock: 40,
-        image: 'https://images.unsplash.com/photo-1519791883288-dc8bd696e667?w=400',
-    },
-];
-
-const users = [
-    {
-        name: 'Admin User',
-        email: 'admin@bookstore.com',
-        password: 'admin123',
-        role: 'admin',
-    },
-    {
-        name: 'John Doe',
-        email: 'john@example.com',
-        password: 'password123',
-        role: 'customer',
-    },
-    {
-        name: 'Jane Smith',
-        email: 'jane@example.com',
-        password: 'password123',
-        role: 'customer',
-    },
-    {
-        name: 'Alice Johnson',
-        email: 'alice@example.com',
-        password: 'password123',
-        role: 'customer',
-    }
-];
-
-const reviewComments = [
-    { text: "Absolutely loved this book! Couldn't put it down.", rating: 5 },
-    { text: "Great read, but the ending was a bit rushed.", rating: 4 },
-    { text: "Decent book, but I expected more given the hype.", rating: 3 },
-    { text: "Not my cup of tea. Found it hard to follow.", rating: 2 },
-    { text: "A masterpiece. Highly recommend to everyone.", rating: 5 },
-    { text: "Very informative and well-written.", rating: 5 },
-    { text: "Boring and repetitive.", rating: 1 },
-    { text: "Good value for the price.", rating: 4 },
-];
-
-const seedData = async () => {
+const importData = async () => {
     try {
         await connectDB();
 
-        // Clear existing data
-        await Review.deleteMany();
+        // 1. Clear Database
+        console.log('Clearing database...');
+        await Order.deleteMany();
+        await BookListing.deleteMany();
+        await StudyGroup.deleteMany();
+        await FacultyRecommendation.deleteMany();
+        await SemesterCollection.deleteMany();
+        await CourseCode.deleteMany();
         await Book.deleteMany();
         await User.deleteMany();
+        await Wishlist.deleteMany();
+        console.log('Database cleared.');
 
-        // Create users
-        const createdUsers = await User.insertMany(users);
-        console.log(`${createdUsers.length} users created`);
+        // 2. Insert Users (hash passwords manually since insertMany bypasses pre-save hooks)
+        console.log('Importing Users...');
+        const hashedUsers = await Promise.all(
+            users.map(async (u) => ({
+                ...u,
+                password: await bcrypt.hash(u.password, 10),
+            }))
+        );
+        const createdUsers = await User.insertMany(hashedUsers);
+        const adminUser = createdUsers[0]._id;
+        const facultyHOD = createdUsers[1]._id; // Dr. Ramesh
+        const facultyAssoc = createdUsers[2]._id; // Prof. Anitha
+        const studentVikas = createdUsers[4]._id;
+        const studentPriya = createdUsers[5]._id;
+        console.log('Users imported.');
 
-        // Create sample books
-        let createdBooks = await Book.insertMany(sampleBooks);
-        console.log(`${createdBooks.length} books created`);
+        // 3. Insert Books
+        console.log('Importing Books...');
+        const createdBooks = await Book.insertMany(books);
+        
+        // Grab specific books for relational links
+        const algoBook = createdBooks[0]._id;
+        const hdBook = createdBooks[1]._id;
+        const bsGrewal = createdBooks[2]._id;
+        const cBook = createdBooks[3]._id;
+        const mdBook = createdBooks[4]._id;
+        const aiBook = createdBooks[5]._id;
+        console.log('Books imported.');
 
-        // Create reviews for each book
-        const allReviews = [];
+        // 4. Create Course Codes
+        console.log('Generating Course Codes...');
+        const courses = [
+            { code: 'CSE101', name: 'Programming in C & Data Structures', department: 'Computer Science and Engineering', semester: 1, books: [cBook, bsGrewal] },
+            { code: 'MAT101', name: 'Engineering Mathematics I', department: 'Mathematics', semester: 1, books: [bsGrewal] },
+            { code: 'ECE202', name: 'Digital Logic and Design', department: 'Electronics and Communication Engineering', semester: 3, books: [hdBook] },
+            { code: 'CSE201', name: 'Design and Analysis of Algorithms', department: 'Computer Science and Engineering', semester: 3, books: [algoBook] },
+            { code: 'MECH301', name: 'Dynamics of Machinery', department: 'Mechanical Engineering', semester: 5, books: [mdBook] },
+            { code: 'AI301', name: 'Foundations of Artificial Intelligence', department: 'Artificial Intelligence and Data Science', semester: 5, books: [aiBook] }
+        ];
+        await CourseCode.insertMany(courses);
+        console.log('Course Codes imported.');
 
-        for (const book of createdBooks) {
-            const numReviews = Math.floor(Math.random() * 4) + 2; // 2 to 5 reviews
-            const bookReviews = [];
-            let totalRating = 0;
-            const distribution = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-
-            // Shuffle users to get random unique reviewers
-            const shuffledUsers = [...createdUsers].sort(() => 0.5 - Math.random());
-            const selectedUsers = shuffledUsers.slice(0, numReviews);
-
-            for (const user of selectedUsers) {
-                const randomCommentIndex = Math.floor(Math.random() * reviewComments.length);
-                const commentData = reviewComments[randomCommentIndex];
-
-                // Add some randomness to rating
-                let rating = commentData.rating;
-                if (Math.random() > 0.7) {
-                    rating = Math.max(1, Math.min(5, rating + (Math.random() > 0.5 ? 1 : -1)));
-                }
-
-                distribution[rating]++;
-                totalRating += rating;
-
-                bookReviews.push({
-                    userId: user._id,
-                    bookId: book._id,
-                    name: user.name,
-                    rating: rating,
-                    title: commentData.text.substring(0, 20) + "...",
-                    comment: commentData.text,
-                    status: 'approved',
-                    helpful: []
-                });
+        // 5. Create Semester Collections
+        console.log('Generating Semester Collections...');
+        const semesters = [
+            {
+                title: 'CSE Year 1 Survival Kit', semester: 1, department: 'Computer Science and Engineering',
+                description: 'The core materials needed to crush your first semester in CSE. Covers Math and basic programming.',
+                books: [cBook, bsGrewal], courseCodes: ['CSE101', 'MAT101'], isActive: true
+            },
+            {
+                title: 'CSE Year 2 Core Subjects', semester: 3, department: 'Computer Science and Engineering',
+                description: 'Deep dive into Algorithms and Data structures.',
+                books: [algoBook, hdBook], courseCodes: ['CSE201'], isActive: true
+            },
+            {
+                title: 'AI/ML Specialization Bundle', semester: 5, department: 'Artificial Intelligence and Data Science',
+                description: 'Advanced books for machine learning tracks.',
+                books: [aiBook, algoBook], courseCodes: ['AI301', 'CSE304'], isActive: true
             }
+        ];
+        await SemesterCollection.insertMany(semesters);
+        console.log('Semester Collections imported.');
 
-            allReviews.push(...bookReviews);
+        // 6. Create Faculty Recommendations
+        console.log('Generating Faculty Recommendations...');
+        const recs = [
+            { faculty: facultyHOD, title: 'HOD\'s Algorithm Picks', department: 'Computer Science and Engineering', subject: 'Algorithms', courseCode: 'CSE201', books: [algoBook], note: 'Cormen is essential reading. Read chapters 1-4 before classes begin.', isFeatured: true },
+            { faculty: facultyAssoc, title: 'Must Read for Logic Design', department: 'Electronics and Communication Engineering', subject: 'Digital Logic', courseCode: 'ECE202', books: [hdBook], note: 'Mano\'s explanations on Verilog are unbeatable.', isFeatured: true }
+        ];
+        await FacultyRecommendation.insertMany(recs);
+        console.log('Faculty Recommendations imported.');
 
-            // Update book with rating stats
-            book.ratings = {
-                average: parseFloat((totalRating / bookReviews.length).toFixed(1)),
-                count: bookReviews.length,
-                distribution: distribution
-            };
-            await book.save();
-        }
+        // 7. Create Study Groups
+        console.log('Generating Study Groups...');
+        const groups = [
+            { title: 'Late Night Algorithms Crackers', description: 'Group studying for CSE201 Midterms. We solve Leetcode together.', owner: studentVikas, courseCode: 'CSE201', department: 'Computer Science and Engineering', subject: 'Algorithms', books: [algoBook], members: [studentVikas, studentPriya], meetingSchedule: 'Fridays 9 PM via Zoom' },
+            { title: 'Math 101 Doubt Solvers', description: 'Working through B.S. Grewal exercises step by step.', owner: studentPriya, courseCode: 'MAT101', department: 'Mathematics', subject: 'Calculus', books: [bsGrewal], members: [studentPriya], meetingSchedule: 'Mondays 5 PM Campus Library' }
+        ];
+        await StudyGroup.insertMany(groups);
+        console.log('Study Groups imported.');
 
-        await Review.insertMany(allReviews);
-        console.log(`${allReviews.length} reviews created and linked`);
+        // 8. Create Marketplace Listings (Used Books)
+        console.log('Generating Used Book Listings...');
+        const listings = [
+            { title: 'Programming in ANSI C', author: 'E. Balagurusamy', rental_price: 15, sale_price: 300, condition: 'Good', description: 'Used for one semester. Some highlights in chapter 3.', campusNote: 'Can meet near the cafeteria at 1pm.', owner: studentPriya, category: 'Textbook', availability_status: 'Available', moderationStatus: 'approved' },
+            { title: 'Higher Engineering Mathematics', author: 'B. S. Grewal', rental_price: 20, sale_price: 400, condition: 'Acceptable', description: 'Cover is slightly worn, pages intact.', campusNote: 'Hostel Block B pickup.', owner: studentVikas, category: 'Textbook', availability_status: 'Available', moderationStatus: 'approved' }
+        ];
+        await BookListing.insertMany(listings);
+        console.log('Listings imported.');
 
-        console.log('Data seeded successfully!');
-        process.exit(0);
+        // 9. Create Mock Orders (Analytics Support)
+        console.log('Generating Mock Orders...');
+        const orders = [
+            {
+                user: studentVikas,
+                orderItems: [
+                    { name: 'Introduction to Algorithms', qty: 1, image: 'https://m.media-amazon.com/images/I/41T0iBxY8FL._SY445_SX342_.jpg', price: 3450, product: algoBook }
+                ],
+                shippingAddress: { address: 'Hostel Block A, Rm 204', city: 'Campus Town', postalCode: '123456', country: 'India' },
+                paymentMethod: 'Credit Card',
+                itemsPrice: 3450, taxPrice: 172.5, shippingPrice: 50, totalPrice: 3672.5,
+                isPaid: true, paidAt: Date.now(), isDelivered: false
+            },
+            {
+                user: studentPriya,
+                orderItems: [
+                    { name: 'Digital Design', qty: 1, image: 'https://m.media-amazon.com/images/I/51rPq4P67RL._SY445_SX342_.jpg', price: 850, product: hdBook }
+                ],
+                shippingAddress: { address: 'Hostel Block C, Rm 102', city: 'Campus Town', postalCode: '123456', country: 'India' },
+                paymentMethod: 'UPI',
+                itemsPrice: 850, taxPrice: 42.5, shippingPrice: 0, totalPrice: 892.5,
+                isPaid: true, paidAt: Date.now(), isDelivered: true, deliveredAt: Date.now()
+            }
+        ];
+        await Order.insertMany(orders);
+        console.log('Orders imported.');
+
+        console.log('ALL SEED DATA IMPORTED SUCCESSFULLY!');
+        process.exit();
     } catch (error) {
-        console.error(`Error: ${error.message}`);
+        console.error(`Error importing data:\n${error.stack}`);
         process.exit(1);
     }
 };
 
-seedData();
+const destroyData = async () => {
+    try {
+        await connectDB();
+        await Order.deleteMany();
+        await BookListing.deleteMany();
+        await StudyGroup.deleteMany();
+        await FacultyRecommendation.deleteMany();
+        await SemesterCollection.deleteMany();
+        await CourseCode.deleteMany();
+        await Book.deleteMany();
+        await User.deleteMany();
+        await Wishlist.deleteMany();
+
+        console.log('DATABASE DESTROYED!');
+        process.exit();
+    } catch (error) {
+        console.error(`Error destroying data: ${error.message}`);
+        process.exit(1);
+    }
+};
+
+if (process.argv[2] === '-d') {
+    destroyData();
+} else {
+    importData();
+}
